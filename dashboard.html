@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <style>
+        :root {
+            --bg-body: #f4f6f9;
+            --bg-card: #ffffff;
+            --text-main: #333333;
+            --text-secondary: #666666;
+            --sidebar-bg: #2c3e50;
+            --sidebar-text: #ecf0f1;
+            --accent-color: #3498db;
+            --shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        [data-theme="dark"] {
+            --bg-body: #1a1a1a;
+            --bg-card: #2d2d2d;
+            --text-main: #ecf0f1;
+            --text-secondary: #bdc3c7;
+            --sidebar-bg: #121212;
+            --sidebar-text: #ecf0f1;
+            --accent-color: #3498db;
+            --shadow: 0 4px 6px rgba(0,0,0,0.4);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', sans-serif;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            height: 100vh;
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            grid-template-rows: 60px 1fr;
+            grid-template-areas: 
+                "sidebar header"
+                "sidebar main";
+        }
+
+        .sidebar {
+            grid-area: sidebar;
+            background-color: var(--sidebar-bg);
+            color: var(--sidebar-text);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .logo { font-size: 1.5rem; font-weight: bold; margin-bottom: 20px; }
+        .menu-item { padding: 10px; cursor: pointer; border-radius: 4px; opacity: 0.8; }
+        .menu-item:hover { background: rgba(255,255,255,0.1); opacity: 1; }
+
+        .header {
+            grid-area: header;
+            background-color: var(--bg-card);
+            padding: 0 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow);
+            z-index: 10;
+        }
+
+        .theme-btn {
+            padding: 8px 16px;
+            cursor: pointer;
+            background: transparent;
+            border: 2px solid var(--text-secondary);
+            color: var(--text-main);
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .main-content {
+            grid-area: main;
+            padding: 30px;
+            overflow-y: auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            align-content: start;
+        }
+
+        .card {
+            background-color: var(--bg-card);
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+        }
+
+        .card h3 { font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 10px; }
+        .card .value { font-size: 2rem; font-weight: bold; color: var(--accent-color); }
+
+        .card.wide {
+            grid-column: 1 / -1;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                grid-template-columns: 1fr;
+                grid-template-rows: 60px auto 1fr;
+                grid-template-areas: 
+                    "header"
+                    "sidebar"
+                    "main";
+            }
+            .sidebar { flex-direction: row; overflow-x: auto; padding: 10px; }
+            .menu-item { white-space: nowrap; margin-right: 10px; }
+            .logo { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <aside class="sidebar">
+        <div class="logo">AdminPanel</div>
+        <div class="menu-item">Dashboard</div>
+        <div class="menu-item">Users</div>
+        <div class="menu-item">Analytics</div>
+        <div class="menu-item">Settings</div>
+    </aside>
+
+    <header class="header">
+        <h3>Overview</h3>
+        <button id="toggleTheme" class="theme-btn">🌙 Dark Mode</button>
+    </header>
+
+    <main class="main-content">
+        <div class="card">
+            <h3>Total Users</h3>
+            <div class="value">12,450</div>
+        </div>
+        <div class="card">
+            <h3>Revenue</h3>
+            <div class="value">$45,200</div>
+        </div>
+        <div class="card">
+            <h3>Active Sessions</h3>
+            <div class="value">342</div>
+        </div>
+        <div class="card">
+            <h3>Issues</h3>
+            <div class="value">12</div>
+        </div>
+
+        <div class="card wide">
+            <h3>System Status</h3>
+            <p style="color: var(--text-secondary); margin-top: 10px;">
+                All systems operational. Last backup: 2 hours ago.
+            </p>
+        </div>
+    </main>
+
+    <script>
+        const btn = document.getElementById('toggleTheme');
+        const body = document.body;
+
+        const savedTheme = localStorage.getItem('theme');
+        if (savedTheme) {
+            body.setAttribute('data-theme', savedTheme);
+            updateBtnText(savedTheme);
+        }
+
+        btn.addEventListener('click', () => {
+            const currentTheme = body.getAttribute('data-theme');
+            
+            if (currentTheme === 'dark') {
+                body.removeAttribute('data-theme');
+                localStorage.setItem('theme', 'light');
+                updateBtnText('light');
+            } else {
+                body.setAttribute('data-theme', 'dark');
+                localStorage.setItem('theme', 'dark');
+                updateBtnText('dark');
+            }
+        });
+
+        function updateBtnText(theme) {
+            btn.innerText = theme === 'dark' ? '☀️ Light Mode' : '🌙 Dark Mode';
+        }
+    </script>
+</body>
+</html>

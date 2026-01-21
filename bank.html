@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Responsive Banking Interface</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background-color: #eef2f7;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .banking-card {
+            background: white;
+            width: 100%;
+            max-width: 450px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            overflow: hidden;
+            margin: 20px;
+        }
+
+        .balance-display {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 40px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .balance-label {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            opacity: 0.8;
+            letter-spacing: 1px;
+        }
+
+        .balance-amount {
+            font-size: 2.5rem;
+            font-weight: 700;
+        }
+
+        .transaction-area {
+            padding: 30px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        input:focus {
+            border-color: #2a5298;
+        }
+
+        .action-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        button {
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, opacity 0.2s;
+            color: white;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .btn-deposit {
+            background-color: #2ecc71;
+        }
+
+        .btn-withdraw {
+            background-color: #e74c3c;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        .message-box {
+            padding: 15px;
+            border-radius: 6px;
+            text-align: center;
+            font-size: 0.95rem;
+            display: none;
+        }
+
+        .success {
+            background-color: #d4edda;
+            color: #155724;
+            display: block;
+        }
+
+        .error {
+            background-color: #f8d7da;
+            color: #721c24;
+            display: block;
+        }
+
+        @media (max-width: 400px) {
+            .balance-amount {
+                font-size: 2rem;
+            }
+
+            .action-buttons {
+                grid-template-columns: 1fr;
+            }
+
+            .banking-card {
+                margin: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <main class="banking-card">
+        <section class="balance-display">
+            <span class="balance-label">Current Balance</span>
+            <span class="balance-amount">₹<span id="currentBalance">1000.00</span></span>
+        </section>
+
+        <section class="transaction-area">
+            <div class="input-group">
+                <label for="amount">Enter Amount (INR)</label>
+                <input type="number" id="amount" placeholder="0.00" min="0">
+            </div>
+
+            <div class="action-buttons">
+                <button class="btn-deposit" onclick="handleTransaction('deposit')">Deposit</button>
+                <button class="btn-withdraw" onclick="handleTransaction('withdraw')">Withdraw</button>
+            </div>
+
+            <div id="message" class="message-box"></div>
+        </section>
+    </main>
+
+    <script>
+        let balance = 1000.00;
+
+        const balanceElement = document.getElementById('currentBalance');
+        const amountInput = document.getElementById('amount');
+        const messageBox = document.getElementById('message');
+
+        function updateDisplay() {
+            balanceElement.innerText = balance.toFixed(2);
+        }
+
+        function showMessage(text, type) {
+            messageBox.innerText = text;
+            messageBox.className = 'message-box ' + type;
+            
+            setTimeout(() => {
+                messageBox.className = 'message-box';
+                messageBox.innerText = '';
+            }, 3000);
+        }
+
+        function handleTransaction(type) {
+            const amount = parseFloat(amountInput.value);
+
+            if (isNaN(amount) || amount <= 0) {
+                showMessage("Please enter a valid positive amount", "error");
+                return;
+            }
+
+            if (type === 'deposit') {
+                balance += amount;
+                showMessage(`Successfully deposited ₹${amount}`, "success");
+            } 
+            else if (type === 'withdraw') {
+                if (amount > balance) {
+                    showMessage("Insufficient funds!", "error");
+                    return;
+                }
+                balance -= amount;
+                showMessage(`Successfully withdrew ₹${amount}`, "success");
+            }
+
+            updateDisplay();
+            amountInput.value = '';
+        }
+    </script>
+</body>
+</html>
