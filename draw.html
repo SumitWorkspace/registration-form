@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>SVG Drawing Tool</title>
+<style>
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: #f4f4f4;
+    }
+
+    .toolbar {
+        display: flex;
+        gap: 10px;
+        padding: 10px;
+        background: #222;
+        color: white;
+        align-items: center;
+    }
+
+    input[type="color"], button {
+        padding: 6px 10px;
+        cursor: pointer;
+        border: none;
+        border-radius: 4px;
+    }
+
+    button {
+        background: #ff5252;
+        color: white;
+    }
+
+    svg {
+        width: 100vw;
+        height: 90vh;
+        background: white;
+        display: block;
+        cursor: crosshair;
+    }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+    <label>Color:</label>
+    <input type="color" id="colorPicker" value="#000000">
+    <button onclick="undo()">Undo</button>
+</div>
+
+<svg id="svgCanvas"></svg>
+
+<script>
+    const svg = document.getElementById("svgCanvas");
+    const colorPicker = document.getElementById("colorPicker");
+
+    let drawing = false;
+    let currentPath;
+    let paths = [];
+
+    svg.addEventListener("mousedown", (e) => {
+        drawing = true;
+        currentPath = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        currentPath.setAttribute("stroke", colorPicker.value);
+        currentPath.setAttribute("fill", "none");
+        currentPath.setAttribute("stroke-width", "2");
+
+        const point = getMousePosition(e);
+        currentPath.setAttribute("d", `M ${point.x} ${point.y}`);
+        svg.appendChild(currentPath);
+        paths.push(currentPath);
+    });
+
+    svg.addEventListener("mousemove", (e) => {
+        if (!drawing) return;
+        const point = getMousePosition(e);
+        const d = currentPath.getAttribute("d");
+        currentPath.setAttribute("d", `${d} L ${point.x} ${point.y}`);
+    });
+
+    svg.addEventListener("mouseup", () => drawing = false);
+    svg.addEventListener("mouseleave", () => drawing = false);
+
+    function undo() {
+        if (paths.length > 0) {
+            svg.removeChild(paths.pop());
+        }
+    }
+
+    function getMousePosition(evt) {
+        const rect = svg.getBoundingClientRect();
+        return {
+            x: evt.clientX - rect.left,
+            y: evt.clientY - rect.top
+        };
+    }
+</script>
+
+</body>
+</html>
